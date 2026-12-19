@@ -1,0 +1,13 @@
+{
+  "name": "J.A.R.V.I.S. 8.0",
+  "short_name": "JARVIS",
+  "start_url": "./?v=8.0",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030813",
+  "theme_color": "#050b18",
+  "description": "Assistente personale locale gratuito",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
