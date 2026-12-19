@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061326"><meta name="description" content="JARVIS 6.0 - assistente personale gratuito per iPhone">
+<link rel="manifest" href="manifest.webmanifest"><title>JARVIS 6.0</title>
+<style>
+:root{color-scheme:dark;--cyan:#61dcff;--line:#176187;--panel:#071b30}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#12466c 0,#07182b 43%,#020711 100%);color:#eaf8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}.eyebrow,.muted,.status,.hint{color:#8fb9ce;text-align:center}.eyebrow{font-size:11px;letter-spacing:.24em}h1{font-size:27px;letter-spacing:.3em;color:#a6edff;margin:0;text-shadow:0 0 18px #42cfff66}.orb{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#eaffff 0 3%,#69e7ff 8%,#148aca 28%,#07406d 56%,#020b19 72%);box-shadow:0 0 28px #20c9ff99,0 0 70px #0875ba66;animation:pulse 3.2s ease-in-out infinite}.orb.listening{box-shadow:0 0 35px #6dffdb,0 0 90px #12b8a4;animation:pulse .8s infinite}@keyframes pulse{50%{transform:scale(1.045);filter:brightness(1.2)}}.status{font-size:12px;letter-spacing:.12em}.panel{width:100%;border:1px solid var(--line);background:#06182bd9;border-radius:17px;padding:13px;box-shadow:0 10px 35px #0005}#chat{height:31vh;min-height:210px;max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:9px}.msg{padding:10px 12px;border-radius:13px;max-width:94%;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.user{align-self:flex-end;background:#07527a}.jarvis{background:#102e48;border:1px solid #1a5876;align-self:flex-start}.controls{display:flex;gap:8px;width:100%}input{min-width:0;flex:1;background:#04101f;border:1px solid #246080;color:white;border-radius:12px;padding:13px;font-size:16px}button,a{border:1px solid #2e9bc5;background:#0b4265;color:#eafaff;border-radius:12px;padding:12px;text-decoration:none;text-align:center;font-weight:650;font-size:14px;cursor:pointer}button:active,a:active{transform:scale(.98)}button.primary{background:#087eb2}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.grid a,.grid button{min-height:46px;display:flex;align-items:center;justify-content:center}.section-title{width:100%;font-size:12px;color:#80cce8;letter-spacing:.14em;margin:4px 0 -7px}.hint{font-size:11px;line-height:1.5;margin:0 6px}.memory{font-size:12px;color:#9cc8da;line-height:1.5}.footer{font-size:10px;color:#68899d;text-align:center;line-height:1.5}
+</style></head>
+<body><main>
+<div class="eyebrow">PERSONAL ASSISTANT · IOS EDITION</div><h1>J.A.R.V.I.S.</h1><div class="orb" id="orb"></div><div class="status" id="status">JARVIS 6.0 · SISTEMA PRONTO</div>
+<section class="panel" id="chat" aria-live="polite"><div class="msg jarvis">Salve. Sono JARVIS 6.0. Posso gestire comandi locali, voce, note e preferenze sul dispositivo. Non apro ChatGPT e non richiedo abbonamenti.</div></section>
+<div class="controls"><input id="prompt" autocomplete="off" placeholder="Scrivi un comando…" aria-label="Scrivi un comando"><button class="primary" id="send">Invia</button></div>
+<div class="controls"><button id="mic">🎙 Parla</button><button id="voice">🔊 Voce ON</button><button id="clear">Pulisci</button></div>
+<div class="section-title">ACCESSO RAPIDO</div><div class="grid"><a href="spotify://">♫ Apri Spotify</a><a href="https://wa.me/">◉ Apri WhatsApp</a><a href="shortcuts://">⌘ Comandi Rapidi</a><button id="lock">🔒 Blocca iPhone</button></div>
+<div class="section-title">MEMORIA LOCALE</div><section class="panel memory" id="memory">Nessuna preferenza salvata.</section>
+<p class="hint">Prova: “apri Spotify”, “apri WhatsApp”, “che ore sono?”, “che giorno è?”, “ricorda che preferisco risposte brevi”, “cosa ricordi?”, “dimentica le preferenze”, “blocca schermo”.</p>
+<p class="footer">Il microfono si attiva solo quando premi Parla. iOS non permette a una normale pagina web di ascoltare quando è chiusa o in background. I dati della memoria restano in questo browser.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),chat=$('#chat'),input=$('#prompt'),status=$('#status'),orb=$('#orb');let voice=true;const STORE='jarvis6-memory';
+function add(t,who='jarvis'){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.append(d);chat.scrollTop=chat.scrollHeight}
+function speak(t){if(!voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=1;speechSynthesis.speak(u)}
+function memory(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
+function showMemory(){const m=memory();$('#memory').textContent=m.length?m.map((x,i)=>(i+1)+'. '+x).join('\n'):'Nessuna preferenza salvata.'}
+function reply(t){add(t);speak(t)}
+function openApp(which){if(which==='spotify'){reply('Apro Spotify.');location.href='spotify://'}else{reply('Apro WhatsApp.');location.href='https://wa.me/'}}
+function run(raw){const s=raw.toLowerCase().trim();
+ if(/\bspotify\b/.test(s)){openApp('spotify');return}
+ if(/whatsapp/.test(s)){openApp('whatsapp');return}
+ if(/blocca|schermata di blocco|lock screen/.test(s)){reply('Per bloccare l’iPhone, crea prima un Comando Rapido chiamato “Blocca schermo” con l’azione “Blocca schermo”. Poi premi il pulsante Blocca iPhone qui sotto: aprirà quel comando se il collegamento è disponibile.');return}
+ if(/cosa ricordi|mostra memoria|le mie preferenze/.test(s)){const m=memory();reply(m.length?'Ricordo: '+m.join('; '):'Non hai ancora salvato preferenze. Puoi dire: “ricorda che…”');return}
+ if(/dimentica|cancella memoria|svuota memoria/.test(s)){localStorage.removeItem(STORE);showMemory();reply('Ho cancellato le preferenze salvate in questo browser.');return}
+ const remember=s.match(/^(?:jarvis[, ]*)?(?:ricorda|memorizza) che\s+(.+)$/i);if(remember){const m=memory();m.push(remember[1].replace(/[.!?]+$/,''));localStorage.setItem(STORE,JSON.stringify(m.slice(-30)));showMemory();reply('Va bene, ho salvato questa preferenza su questo iPhone.');return}
+ if(/ora|orario/.test(s)){reply('Sono le '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.');return}
+ if(/data|giorno|che giorno/.test(s)){reply('Oggi è '+new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');return}
+ if(/ciao|buongiorno|buonasera|salve/.test(s)){reply('Salve. Sono operativo. Cosa posso fare?');return}
+ if(/aiuto|cosa sai fare|comandi/.test(s)){reply('Posso aprire Spotify e WhatsApp, leggere ora e data, salvare o cancellare preferenze locali e guidarti nella configurazione del blocco schermo. Le risposte generative libere richiedono un servizio AI esterno: non ne ho collegato uno a pagamento.');return}
+ reply('Ho capito il messaggio, ma questa versione gratuita lavora senza un modello AI online: posso eseguire i comandi integrati, non inventare una risposta intelligente a qualsiasi domanda. Prova “aiuto” per vedere i comandi disponibili.');
+}
+function send(){const t=input.value.trim();if(!t)return;add(t,'user');input.value='';run(t)}
+$('#send').addEventListener('click',send);input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('#mic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status.textContent='VOCE NON SUPPORTATA IN QUESTO BROWSER';return}const r=new SR();r.lang='it-IT';r.interimResults=false;r.maxAlternatives=1;r.onstart=()=>{status.textContent='ASCOLTO ATTIVO';orb.classList.add('listening')};r.onresult=e=>{input.value=e.results[0][0].transcript;send()};r.onerror=()=>status.textContent='MICROFONO NON DISPONIBILE';r.onend=()=>{status.textContent='JARVIS 6.0 · SISTEMA PRONTO';orb.classList.remove('listening')};try{r.start()}catch{status.textContent='RIPROVA TRA POCO'}});
+$('#voice').addEventListener('click',e=>{voice=!voice;e.currentTarget.textContent=voice?'🔊 Voce ON':'🔇 Voce OFF';if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel()});
+$('#clear').addEventListener('click',()=>{chat.innerHTML='';add('Conversazione pulita. La memoria salvata resta disponibile.');});
+$('#lock').addEventListener('click',()=>{reply('Apro Comandi Rapidi. Per eseguire il blocco, configura un comando chiamato “Blocca schermo” e avvialo da lì o con Siri. Una pagina web non può bloccare direttamente iOS.');location.href='shortcuts://'});
+showMemory();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
