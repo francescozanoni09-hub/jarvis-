@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<title>J.A.R.V.I.S. 10.1</title>
+<style>
+:root{color-scheme:dark;--cyan:#62e5ff;--blue:#138fc4;--muted:#89a9bb;--panel:#091a28}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 27%,#12334a 0,#081827 43%,#02060c 100%);color:#eaf8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}.app{width:min(100%,560px);min-height:100svh;margin:auto;padding:env(safe-area-inset-top) 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 3px 12px}.brand{font-size:13px;font-weight:750;letter-spacing:.28em;color:var(--cyan)}.status{font-size:9px;letter-spacing:.13em;color:#9bb9c8}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#50dca5;box-shadow:0 0 10px #50dca5;margin-right:7px}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:330px}.orb{width:min(59vw,235px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;margin:14px 0 25px;background:radial-gradient(circle,#1d8dbb22 0 35%,transparent 36%),radial-gradient(circle,transparent 55%,#42d7ff22 56% 57%,transparent 58%);filter:drop-shadow(0 0 26px #18a9e866)}
+.orb:before,.orb:after{content:"";position:absolute;inset:4%;border:1px solid #53dfff88;border-radius:50%;border-left-color:transparent;border-right-color:#53dfff33;animation:spin 13s linear infinite}.orb:after{inset:13%;border-color:#168acb99;border-top-color:transparent;border-bottom-color:#168acb33;animation:spin 9s linear infinite reverse}.core{width:37%;aspect-ratio:1;border-radius:50%;border:1px solid #9af0ff;background:radial-gradient(circle,#d5fbff 0,#40c9f2 13%,#0875a7 43%,#06243b 72%);box-shadow:0 0 18px #3bd4ff,0 0 55px #168acb88,inset 0 0 22px #b5f6ff99}.orb.active .core{animation:pulse 1.05s ease-in-out infinite}.orb.active:before{animation-duration:2s}
+h1{font-size:24px;letter-spacing:.08em;font-weight:300;margin:0 0 7px}.sub{font-size:10px;letter-spacing:.16em;color:var(--muted);text-align:center}.chat{width:100%;height:min(29svh,240px);min-height:120px;overflow:auto;margin-top:22px;display:flex;flex-direction:column;gap:9px;padding:2px}.msg{max-width:90%;padding:11px 13px;border:1px solid #2b6682;border-radius:14px;background:#0b1c2a;color:#d4f1ff;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#103149;border-color:#246c91}.msg.system{align-self:center;border-color:#29485a;color:#91aebb;font-size:11px;text-align:center}
+.controls{border-top:1px solid #1c3c50;padding-top:14px}.inputrow{display:flex;gap:8px}input{min-width:0;flex:1;border:1px solid #28546b;background:#081521;border-radius:13px;padding:14px;color:white;font-size:15px;outline:none}input:focus{border-color:var(--cyan)}
+button{border:1px solid #3485a9;background:#0b2a3e;color:#bcefff;border-radius:13px;padding:0 14px;font-size:12px;min-height:44px}button.primary{background:linear-gradient(135deg,#0d83b6,#075078);border-color:#4bdcff;font-weight:700}.actions{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:10px}.actions button{padding:10px 8px}
+.note{text-align:center;color:#718fa1;font-size:10px;line-height:1.5;margin:12px 8px 0}details{margin-top:11px;border:1px solid #1c3c50;border-radius:12px;padding:10px 12px;background:#071522}summary{font-size:11px;color:#a8c6d6;cursor:pointer;letter-spacing:.05em}.settingrow{display:flex;gap:8px;margin-top:10px}.settingrow input{font-size:12px;padding:10px}.small{font-size:10px;color:#819bab;line-height:1.45;margin:8px 0 0}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.13);filter:brightness(1.3)}}
+</style>
+</head>
+<body><main class="app">
+<header><div class="brand">J.A.R.V.I.S. <span style="color:#eaf8ff">10.1</span></div><div class="status"><span class="dot"></span><span id="connection">AI NON CONFIGURATA</span></div></header>
+<section class="hero"><div class="orb" id="orb"><div class="core"></div></div><h1>Buongiorno, Signore.</h1><div class="sub" id="state">SISTEMA IN ATTESA</div>
+<div class="chat" id="chat" aria-live="polite"><div class="msg">Buongiorno, Signore. JARVIS 10.1 è pronto. Mi dica pure.</div></div></section>
+<section class="controls"><div class="inputrow"><input id="prompt" placeholder="Parli con JARVIS…" autocomplete="off"><button class="primary" id="send">INVIA</button></div>
+<div class="actions"><button id="mic">◉ &nbsp; PARLA</button><button id="voice">♫ &nbsp; TEST VOCE</button><button id="focus" aria-label="Impostazioni">⚙</button></div>
+<details id="settings"><summary>CONFIGURAZIONE AI</summary><div class="settingrow"><input id="endpoint" type="url" placeholder="URL del Worker AI"><button id="save">SALVA</button></div><p class="small">Inserire l'indirizzo del Worker sicuro configurato da un genitore/tutore. Non inserire mai chiavi API qui.</p></details>
+<p class="note">Il microfono funziona mentre la pagina è aperta e dopo aver premuto PARLA. Per privacy, JARVIS non registra in background.</p></section></main>
+<script>
+const $=id=>document.getElementById(id),orb=$('orb'),state=$('state'),chat=$('chat'),input=$('prompt');
+let endpoint=localStorage.getItem('jarvis_endpoint_v9')||'',busy=false,recognition=null,listening=false;
+let history=JSON.parse(sessionStorage.getItem('jarvis_history_v10')||'[]');
+$('endpoint').value=endpoint;
+if(endpoint)$('connection').textContent='ENDPOINT CONFIGURATO';
+function message(t,who='jarvis'){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function setState(t,active=false){state.textContent=t;orb.classList.toggle('active',active)}
+let activeUtterance=null;
+function speak(t){
+  if(!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)){
+    message('La sintesi vocale non è disponibile in questo browser. Provi Safari aggiornato.','system');
+    setState('VOCE NON SUPPORTATA'); return;
+  }
+  const synth=window.speechSynthesis;
+  try{
+    synth.cancel();
+    synth.resume();
+    const u=new SpeechSynthesisUtterance(t);
+    activeUtterance=u;
+    u.lang='it-IT'; u.rate=.90; u.pitch=.86; u.volume=1;
+    const voices=synth.getVoices();
+    const it=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('it'));
+    if(it) u.voice=it;
+    u.onstart=()=>setState('JARVIS STA PARLANDO',true);
+    u.onend=()=>{activeUtterance=null;setState('PRONTO, SIGNORE');};
+    u.onerror=(e)=>{
+      activeUtterance=null;
+      message('Safari non è riuscito a riprodurre la voce ('+(e.error||'errore audio')+'). Verifichi modalità silenziosa e volume, poi riprovi.','system');
+      setState('ERRORE AUDIO');
+    };
+    synth.speak(u);
+    // iOS Safari può lasciare la coda sospesa: riprendi subito dopo l'invio.
+    synth.resume();
+  }catch(err){
+    activeUtterance=null;
+    message('Errore durante l’avvio della sintesi vocale. Chiuda e riapra la pagina, poi riprovi.','system');
+    setState('ERRORE AUDIO');
+  }
+}
+window.speechSynthesis?.addEventListener?.('voiceschanged',()=>window.speechSynthesis.getVoices());
+async function send(qOverride){if(busy)return;const q=(qOverride??input.value).trim();if(!q)return;busy=true;message(q,'user');input.value='';setState('ELABORAZIONE…',true);
+ try{
+  if(!endpoint)throw new Error('NO_ENDPOINT');
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),60000);
+  let res;try{res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:history.slice(-10)}),signal:controller.signal})}finally{clearTimeout(timeout)}
+  let data={};try{data=await res.json()}catch(_){}
+  if(!res.ok){
+    const detail=typeof data.detail==='string'?data.detail:(typeof data.error==='string'?data.error:'');
+    throw new Error('SERVER_'+res.status+(detail?': '+detail:''));
+  }
+  const reply=typeof data.reply==='string'?data.reply.trim():'';
+  if(!reply)throw new Error('EMPTY_REPLY');
+  history.push({role:'user',content:q},{role:'assistant',content:reply});history=history.slice(-24);sessionStorage.setItem('jarvis_history_v10',JSON.stringify(history));
+  message(reply);speak(reply);$('connection').textContent='AI COLLEGATA';setState('PRONTO, SIGNORE');
+ }catch(e){
+   let m=e.message==='NO_ENDPOINT'?'Per attivare la mia intelligenza artificiale, configuri prima il collegamento AI nelle impostazioni.':
+     e.name==='AbortError'?'La risposta AI sta impiegando troppo tempo. Riprovi tra qualche istante.':
+     e.message.startsWith('SERVER_')?'Errore AI: '+e.message.replace('SERVER_',''):
+     e.message==='EMPTY_REPLY'?'Il servizio AI ha restituito una risposta vuota. Riprovi.':
+     'Connessione non riuscita: '+(e.message||'errore di rete')+'. Verifichi il collegamento e riprovi.';
+   message(m);setState('CONNESSIONE DA VERIFICARE');
+ }
+ finally{busy=false;orb.classList.remove('active');}
+}
+$('send').onclick=()=>send();input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('voice').onclick=()=>{setState('TEST AUDIO…',true);speak('Buongiorno, Signore. JARVIS 10.1 è operativo. Come posso assisterla?');};
+$('mic').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){message('Il riconoscimento vocale non è supportato da questo browser. Usi il campo di testo.','system');return}
+ if(listening&&recognition){recognition.stop();return}
+ recognition=new SR();recognition.lang='it-IT';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.continuous=false;
+ recognition.onstart=()=>{listening=true;$('mic').textContent='■  STOP';setState('LA ASCOLTO, SIGNORE',true)};
+ recognition.onresult=e=>{const transcript=e.results?.[0]?.[0]?.transcript;if(transcript)send(transcript)};
+ recognition.onerror=e=>{if(e.error!=='aborted'&&e.error!=='no-speech')message('Microfono non disponibile: verifichi i permessi di Safari.','system')};
+ recognition.onend=()=>{listening=false;$('mic').textContent='◉  PARLA';if(!busy)setState('PRONTO, SIGNORE')};
+ try{recognition.start()}catch(e){message('Non riesco ad avviare il microfono. Riprovi.','system');}
+};
+$('save').onclick=()=>{endpoint=$('endpoint').value.trim();localStorage.setItem('jarvis_endpoint_v9',endpoint);$('connection').textContent=endpoint?'ENDPOINT CONFIGURATO':'AI NON CONFIGURATA';message(endpoint?'Collegamento salvato, Signore.':'Collegamento rimosso.','system')};
+$('focus').onclick=()=>{$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth',block:'center'})};
+</script></body></html>
